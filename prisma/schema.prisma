@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  TEACHER
+  ACCOUNTANT
+  STUDENT
+
+  @@map("user_role")
+}
+
+enum StaffStatus {
+  ACTIVE
+  INACTIVE
+
+  @@map("staff_status")
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  name         String
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  role         UserRole
+  phone        String?
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  staff        Staff?
+
+  @@index([role, isActive], map: "users_role_active_idx")
+  @@map("users")
+}
+
+model Staff {
+  id          String      @id @default(uuid()) @db.Uuid
+  userId      String      @unique @map("user_id") @db.Uuid
+  employeeNo  String      @unique @map("employee_no")
+  designation String
+  subjects    String?
+  cnic        String?
+  address     String?
+  joiningDate DateTime?   @map("joining_date") @db.Date
+  photoUrl    String?     @map("photo_url")
+  status      StaffStatus @default(ACTIVE)
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status], map: "staff_status_idx")
+  @@map("staff")
+}

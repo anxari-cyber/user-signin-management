@@ -1,12 +1,18 @@
-import type { SessionClaims } from './auth';
+import type { Role } from './auth';
 
-export type NavigationItem = { label: string; href: string; roles: SessionClaims['role'][] };
-export const navigation: NavigationItem[] = [
-  { label: 'Overview', href: '/dashboard', roles: ['ADMIN', 'TEACHER', 'ACCOUNTANT', 'STUDENT'] },
-  { label: 'My profile', href: '/profile', roles: ['ADMIN', 'TEACHER', 'ACCOUNTANT', 'STUDENT'] },
-  { label: 'Users', href: '/users', roles: ['ADMIN'] },
-  { label: 'Staff', href: '/staff', roles: ['ADMIN'] },
+type NavigationItem = {
+  label: string;
+  href: string;
+  roles: readonly Role[];
+};
+
+export const navigation: readonly NavigationItem[] = [
+  { label: 'Dashboard', href: '/dashboard', roles: ['ADMIN', 'TEACHER', 'ACCOUNTANT', 'STUDENT'] },
+  { label: 'Courses', href: '/courses', roles: ['ADMIN', 'ACCOUNTANT', 'STUDENT'] },
+  { label: 'Batches', href: '/batches', roles: ['ADMIN'] },
+  { label: 'My batches', href: '/my-batches', roles: ['TEACHER'] },
 ];
-export function navigationFor(role: SessionClaims['role']) {
-  return navigation.filter((item) => item.roles.includes(role));
+
+export function navigationFor(role: Role) {
+  return navigation.filter(item => item.roles.includes(role));
 }

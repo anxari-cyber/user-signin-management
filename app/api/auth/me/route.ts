@@ -1,6 +1,3 @@
+import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/modules/core/auth';
-export async function GET() {
-  const user = await getCurrentUser();
-  if (!user) return Response.json({ error: 'Authentication required.' }, { status: 401 });
-  return Response.json({ user });
-}
+export async function GET(){const user=await getCurrentUser();return user?NextResponse.json({user}):NextResponse.json({error:'Sign in required.'},{status:401});}

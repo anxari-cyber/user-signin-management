@@ -12,15 +12,41 @@ enum UserRole {
   TEACHER
   ACCOUNTANT
   STUDENT
-
   @@map("user_role")
 }
-
 enum StaffStatus {
   ACTIVE
   INACTIVE
-
   @@map("staff_status")
+}
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  @@map("course_level")
+}
+enum DurationUnit {
+  WEEKS
+  MONTHS
+  @@map("duration_unit")
+}
+enum CourseStatus {
+  ACTIVE
+  INACTIVE
+  @@map("course_status")
+}
+enum BatchMode {
+  ONSITE
+  ONLINE
+  HYBRID
+  @@map("batch_mode")
+}
+enum BatchStatus {
+  UPCOMING
+  RUNNING
+  COMPLETED
+  CANCELLED
+  @@map("batch_status")
 }
 
 model User {
@@ -35,7 +61,6 @@ model User {
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
   staff        Staff?
-
   @@index([role, isActive], map: "users_role_active_idx")
   @@map("users")
 }
@@ -54,7 +79,51 @@ model Staff {
   createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
   user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-
+  batches     Batch[]
   @@index([status], map: "staff_status_idx")
   @@map("staff")
+}
+
+model Course {
+  id            String       @id @default(uuid()) @db.Uuid
+  code          String       @unique
+  name          String
+  description   String       @default("")
+  category      String
+  level         CourseLevel
+  durationValue Int          @map("duration_value")
+  durationUnit  DurationUnit @map("duration_unit")
+  fee           Decimal      @db.Decimal(10, 2)
+  thumbnailUrl  String?      @map("thumbnail_url")
+  status        CourseStatus @default(ACTIVE)
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  batches       Batch[]
+  @@index([status, category, level], map: "courses_catalog_idx")
+  @@map("courses")
+}
+
+model Batch {
+  id        String      @id @default(uuid()) @db.Uuid
+  code      String      @unique
+  courseId  String      @map("course_id") @db.Uuid
+  name      String
+  teacherId String?     @map("teacher_id") @db.Uuid
+  days      String[]
+  startTime DateTime    @map("start_time") @db.Time(6)
+  endTime   DateTime    @map("end_time") @db.Time(6)
+  startDate DateTime    @map("start_date") @db.Date
+  endDate   DateTime    @map("end_date") @db.Date
+  room      String      @default("")
+  capacity  Int
+  mode      BatchMode
+  status    BatchStatus @default(UPCOMING)
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+  course    Course      @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  teacher   Staff?      @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+  @@index([courseId], map: "batches_course_idx")
+  @@index([teacherId], map: "batches_teacher_idx")
+  @@index([status], map: "batches_status_idx")
+  @@map("batches")
 }

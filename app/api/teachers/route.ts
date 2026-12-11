@@ -1,0 +1,2 @@
+import {NextResponse} from 'next/server';import {db} from '@/modules/core/db';import {requireRole} from '@/modules/core/auth';
+export async function GET(){const a=await requireRole(['ADMIN']);if(a.response)return a.response;const teachers=await db.staff.findMany({where:{status:'ACTIVE',user:{role:'TEACHER',isActive:true}},select:{id:true,employeeNo:true,designation:true,user:{select:{name:true,email:true}}},orderBy:{user:{name:'asc'}}});return NextResponse.json({items:teachers});}
